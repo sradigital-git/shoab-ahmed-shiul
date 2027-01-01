@@ -15,7 +15,7 @@ user.closest('label').querySelector('span').textContent = 'Username';
 form.addEventListener('submit', async e => {
   e.preventDefault();
   status.classList.remove('hidden'); status.textContent = 'Signing in…';
-  const { error } = await db.auth.signInWithPassword({ email: user.value.trim().toLowerCase() + '@shoabshiul.example.com', password: pass.value });
+  const { error } = await db.auth.signInWithPassword({ email: user.value.trim().toLowerCase().replace(/\s+/g, '') + '@shoabshiul.example.com', password: pass.value });
   if (error) status.textContent = 'Login failed: ' + error.message; else { status.textContent = 'Signed in. Opening dashboard…'; form.querySelectorAll('input,button').forEach(x => x.disabled = true); location.href = 'admin.html'; }
 });
 

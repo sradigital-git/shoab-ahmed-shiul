@@ -69,7 +69,6 @@
   <p id="login-loading" class="font-body text-body-md">Loading dashboard…</p>
   <form id="login-form" style="display:none" class="rounded-xl bg-surface border border-outline p-5 flex flex-col gap-3">
     <h2 class="font-headline text-title-lg text-on-surface">Admin login</h2>
-    <p class="rounded-lg bg-surface-container-low border border-outline p-3 font-body text-body-sm">Demo login: username <b>admin</b>, password <b>admin</b></p>
     <input id="login-user" required autocomplete="username" placeholder="Username" aria-label="Username" class="rounded-lg border-outline bg-surface text-on-surface font-body text-body-md">
     <input id="login-pass" type="password" required autocomplete="current-password" placeholder="Password" aria-label="Password" class="rounded-lg border-outline bg-surface text-on-surface font-body text-body-md">
     <p id="login-error" role="alert" class="font-body text-body-sm" style="color:#b91c1c"></p>
@@ -1366,7 +1365,7 @@
       document.getElementById('login-form').addEventListener('submit', async e => {
         e.preventDefault();
         fail('');
-        const user = document.getElementById('login-user').value.trim().toLowerCase();
+        const user = document.getElementById('login-user').value.trim().toLowerCase().replace(/\s+/g, '');
         const password = document.getElementById('login-pass').value;
         const { error } = await db.auth.signInWithPassword({ email: user + '@shoabshiul.example.com', password });
         if (error) return fail('Login failed: ' + error.message);
