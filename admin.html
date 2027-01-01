@@ -65,14 +65,41 @@
 <script src="supabase-config.js"></script>
 </head>
 <body class="bg-surface-container-low text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
-<div id="login-gate" class="bg-surface-container-low" style="position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px">
+<style>
+#login-gate{background:radial-gradient(120% 90% at 50% 0%,#24395c 0%,#101a2e 60%,#0b1220 100%);overflow:auto}
+#login-gate *{box-sizing:border-box}
+#login-loading{color:#e2e8f0}
+#login-form{width:100%;max-width:400px;margin:auto;flex-direction:column;background:#fff;color:#0f172a;border-radius:20px;padding:36px 32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+#login-form .lg-logo{width:56px;height:56px;margin:0 auto 16px;border-radius:16px;background:#16233c;color:#fff;display:flex;align-items:center;justify-content:center}
+#login-form h2{margin:0;text-align:center;font-size:24px;font-weight:700;line-height:1.3}
+#login-form .lg-sub{margin:4px 0 24px;text-align:center;font-size:14px;color:#64748b}
+#login-form label{display:block;margin-bottom:6px;font-size:13px;font-weight:600;color:#334155}
+#login-form .lg-field{position:relative;margin-bottom:16px}
+#login-form input{width:100%;height:46px;padding:0 14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;color:#0f172a;font-size:16px}
+#login-form input:focus{outline:0;border-color:#2f55a4;background:#fff;box-shadow:0 0 0 3px rgba(47,85,164,.2)}
+#login-form #login-pass{padding-right:68px}
+#login-form #login-show{position:absolute;right:6px;top:6px;height:34px;padding:0 10px;border:0;background:none;color:#2f55a4;font-size:13px;font-weight:600;cursor:pointer}
+#login-form #login-error{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fef2f2;color:#b91c1c;font-size:13px}
+#login-form #login-error:empty{display:none}
+#login-form button[type=submit]{height:48px;border:0;border-radius:10px;background:#16233c;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+#login-form button[type=submit]:hover{background:#2f55a4}
+#login-form a{margin-top:18px;text-align:center;font-size:14px;color:#2f55a4;text-decoration:none}
+#login-form a:hover{text-decoration:underline}
+#login-form button:focus-visible,#login-form a:focus-visible{outline:2px solid #2f55a4;outline-offset:2px}
+</style>
+<div id="login-gate" style="position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px">
   <p id="login-loading" class="font-body text-body-md">Loading dashboard…</p>
-  <form id="login-form" style="display:none" class="rounded-xl bg-surface border border-outline p-5 flex flex-col gap-3">
-    <h2 class="font-headline text-title-lg text-on-surface">Admin login</h2>
-    <input id="login-user" required autocomplete="username" placeholder="Username" aria-label="Username" class="rounded-lg border-outline bg-surface text-on-surface font-body text-body-md">
-    <input id="login-pass" type="password" required autocomplete="current-password" placeholder="Password" aria-label="Password" class="rounded-lg border-outline bg-surface text-on-surface font-body text-body-md">
-    <p id="login-error" role="alert" class="font-body text-body-sm" style="color:#b91c1c"></p>
-    <button type="submit" class="rounded-lg bg-primary px-4 py-2 font-label text-label-lg text-on-primary">Log in</button>
+  <form id="login-form" style="display:none">
+    <div class="lg-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+    <h2>Admin login</h2>
+    <p class="lg-sub">Shoab Ahmed Shiul · Portfolio dashboard</p>
+    <label for="login-user">Username</label>
+    <div class="lg-field"><input id="login-user" required autocomplete="username" autocapitalize="none" placeholder="Enter your username"></div>
+    <label for="login-pass">Password</label>
+    <div class="lg-field"><input id="login-pass" type="password" required autocomplete="current-password" placeholder="Enter your password"><button id="login-show" type="button" aria-pressed="false" onclick="var p=document.getElementById('login-pass'),on=p.type==='password';p.type=on?'text':'password';this.textContent=on?'Hide':'Show';this.setAttribute('aria-pressed',on)">Show</button></div>
+    <p id="login-error" role="alert"></p>
+    <button type="submit">Log in</button>
+    <a href="https://www.facebook.com/sradigital/" target="_blank" rel="noopener noreferrer">Forgot password? Contact SRA Digital</a>
   </form>
 </div>
 
@@ -1372,7 +1399,7 @@
         enter();
       });
       document.getElementById('logout-btn').addEventListener('click', async () => { await db.auth.signOut({ scope: 'local' }); location.reload(); });
-      const showLogin = () => { document.getElementById('login-loading').style.display = 'none'; document.getElementById('login-form').style.display = ''; };
+      const showLogin = () => { document.getElementById('login-loading').style.display = 'none'; document.getElementById('login-form').style.display = 'flex'; };
       // A browser that has logged in before goes straight to the dashboard until Log out is pressed.
       db.auth.getSession()
         .then(async ({ data }) => { if (data.session) await enter(); })
