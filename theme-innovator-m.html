@@ -850,8 +850,20 @@ list($('experience'), O.seminars.filter(exp), d.seminars.filter(exp), 'title');
 list($('seminars'), O.seminars.filter(x => !exp(x)), d.seminars.filter(x => !exp(x)), 'title');
 list($('projects'), O.projects, d.projects, 'title');
 list($('achievements'), O.achievements, d.achievements, 'title');
-[...$('skills').querySelectorAll('h3')].map(h => { let c = h; while (c.parentElement.querySelectorAll('h3').length === 1) c = c.parentElement; return c; })
-  .forEach((card, i) => { if (O.skills[i] && d.skills[i]) chips(card, O.skills[i].items, d.skills[i].items); });
+{
+  const cards = [...$('skills').querySelectorAll('h3')].map(h => { let c = h; while (c.parentElement.querySelectorAll('h3').length === 1) c = c.parentElement; return c; });
+  if (cards.length && d.skills) {
+    const grid = cards[0].parentElement;
+    grid.replaceChildren(...d.skills.filter(s => s.items.length).map((s, i) => {
+      const was = O.skills.findIndex(o => o.category === s.category);
+      const card = cards[was < 0 ? i % cards.length : was].cloneNode(true);
+      if (was < 0) texts(card.querySelector('h3')).filter(t => t.nodeValue.trim() && !t.parentElement.closest('.material-symbols-outlined')).forEach(t => t.nodeValue = s.category);
+      const wrap = card.querySelector('.flex-wrap'), chip = wrap.firstElementChild;
+      wrap.replaceChildren(...s.items.map(v => { const n = chip.cloneNode(true); n.textContent = v; return n; }));
+      return card;
+    }));
+  }
+}
 chips($('home'), O.person.heroStack, d.person.heroStack);
 const map = {}, digits = v => v.replace(/\D/g, '');
 for (const k in O.person) if (typeof O.person[k] === 'string') map[O.person[k]] = d.person[k];

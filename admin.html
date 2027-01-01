@@ -671,6 +671,10 @@
             <!-- Skills & Software Column -->
             <div class="rounded-xl bg-surface border border-outline p-5 flex flex-col gap-gutter-md">
               <h2 class="font-headline text-title-lg text-on-surface">Skills &amp; Software Categories</h2>
+              <form id="cat-form" class="flex gap-2">
+                <input id="cat-name" type="text" required maxlength="40" placeholder="New category title" class="flex-1 min-w-0 rounded-lg border-outline bg-surface text-on-surface font-body text-body-sm">
+                <button type="submit" class="shrink-0 rounded-lg bg-primary text-on-primary px-4 py-2 font-label text-label-md">Add category</button>
+              </form>
               <div id="skills-list" class="flex flex-col gap-4">
                 <!-- Populated by JS -->
               </div>
@@ -1233,7 +1237,10 @@
         const skillsList = document.getElementById('skills-list');
         skillsList.innerHTML = esc(state.skills).map((cat, cIdx) => `
           <div class="rounded-lg border border-outline bg-surface-container-low p-3.5 flex flex-col gap-2">
-            <p class="font-label text-label-lg text-on-surface">${cat.category}</p>
+            <div class="flex items-center gap-2">
+              <input data-cat-name="${cIdx}" value="${cat.category}" maxlength="40" aria-label="Category title" class="flex-1 min-w-0 rounded-lg border-outline bg-surface text-on-surface font-label text-label-lg">
+              <button type="button" data-del-cat="${cIdx}" class="shrink-0 font-label text-label-sm text-on-surface-variant hover:text-on-surface">Remove</button>
+            </div>
             <div class="flex flex-wrap gap-1.5">
               ${cat.items.map((item, iIdx) => `
                 <span class="inline-flex items-center gap-1 rounded-md bg-surface border border-outline px-2.5 py-1 font-label text-label-sm text-on-surface">
@@ -1251,9 +1258,40 @@
             const [cIdx, iIdx] = btn.dataset.delSkill.split(':').map(Number);
             state.skills[cIdx].items.splice(iIdx, 1);
             renderEducationAndSkills();
+            saveState('Skill removed.');
+          });
+        });
+
+        skillsList.querySelectorAll('[data-cat-name]').forEach(input => {
+          input.addEventListener('change', () => {
+            const cat = state.skills[input.dataset.catName];
+            const name = input.value.trim();
+            if (!name) { input.value = cat.category; return; }
+            cat.category = name;
+            saveState('Category renamed.');
+          });
+        });
+
+        skillsList.querySelectorAll('[data-del-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.delCat);
+            if (!confirm('Remove "' + state.skills[i].category + '" and all its skills?')) return;
+            state.skills.splice(i, 1);
+            renderEducationAndSkills();
+            saveState('Category removed.');
           });
         });
       }
+
+      document.getElementById('cat-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('cat-name').value.trim();
+        if (!name) return;
+        state.skills.push({ category: name, items: [] });
+        e.target.reset();
+        renderEducationAndSkills();
+        saveState('Category added. Now add its skills.');
+      });
 
       document.getElementById('toggle-edu-form-btn').addEventListener('click', () => {
         document.getElementById('edu-form').classList.toggle('hidden');
@@ -1364,6 +1402,8 @@
         if (i === undefined || e.key !== 'Enter' || !e.target.value.trim()) return;
         state.skills[i].items.push(e.target.value.trim());
         renderEducationAndSkills();
+        document.querySelector('[data-add-skill="' + i + '"]').focus();
+        saveState('Skill added.');
       });
 
       function renderAll() {
