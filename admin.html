@@ -1371,9 +1371,13 @@
         if (error) return fail('Login failed: ' + error.message);
         enter();
       });
-      document.getElementById('logout-btn').addEventListener('click', async () => { await db.auth.signOut(); location.reload(); });
+      document.getElementById('logout-btn').addEventListener('click', async () => { await db.auth.signOut({ scope: 'local' }); location.reload(); });
       const showLogin = () => { document.getElementById('login-loading').style.display = 'none'; document.getElementById('login-form').style.display = ''; };
-      db.auth.signOut({ scope: 'local' }).then(showLogin, showLogin);
+      // A browser that has logged in before goes straight to the dashboard until Log out is pressed.
+      db.auth.getSession()
+        .then(async ({ data }) => { if (data.session) await enter(); })
+        .catch(() => fail('Could not restore your login. Please sign in again.'))
+        .finally(showLogin);
     })();
   </script>
 
